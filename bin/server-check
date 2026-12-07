@@ -1,0 +1,17 @@
+#!/bin/bash
+# Health check for the Mac server. Usage: server-check  (or: ssh comcreate@carters-mac-studio '~/dotfiles/bin/server-check')
+export PATH="$HOME/.local/bin:$HOME/dotfiles/bin:/opt/homebrew/bin:$PATH"
+ok(){ printf '  \033[32m✓\033[0m %s\n' "$1"; } ; bad(){ printf '  \033[31m✗\033[0m %s\n' "$1"; }
+chk(){ if eval "$2" >/dev/null 2>&1; then ok "$1"; else bad "$1${3:+ — $3}"; fi; }
+TSNAME=$(tailscale status --json 2>/dev/null | python3 -c 'import json,sys; print(json.load(sys.stdin)["Self"]["DNSName"].rstrip("."))' 2>/dev/null)
+echo "$(hostname -s) · up $(uptime | sed -E 's/.*up ([^,]+),.*/\1/')"
+chk "auto-login enabled"        "defaults read /Library/Preferences/com.apple.loginwindow autoLoginUser" "sudo bash ~/server-setup/finish-server.sh"
+chk "never sleeps"              "pmset -g | grep -qE '^ sleep +0'"
+chk "restarts after power loss" "pmset -g | grep -qE 'autorestart +1'"
+chk "no auto macOS installs"    "[ \"\$(defaults read /Library/Preferences/com.apple.SoftwareUpdate AutomaticallyInstallMacOSUpdates 2>/dev/null)\" = 0 ]" "sudo bash ~/server-setup/finish-server.sh"
+chk "ssh listening"             "nc -z -G 2 127.0.0.1 22"
+chk "tailscale online"          "tailscale status --json | python3 -c 'import json,sys; sys.exit(0 if json.load(sys.stdin)[\"Self\"][\"Online\"] else 1)'"
+chk "t3 service running"        "launchctl print gui/$(id -u)/com.t3tools.t3code.service | grep -q 'state = running'" "t3 service restart"
+chk "t3 over tailscale https"   "curl -sf -o /dev/null -m 5 https://$TSNAME/" "tailscale serve status"
+chk "docker (orbstack)"         "docker info" "open -a OrbStack"
+chk "cliproxyapi"               "nc -z -G 2 127.0.0.1 8317"

@@ -1,0 +1,65 @@
+# Ported from nix-config home/shell.nix (fish/bash → zsh)
+# Hand interactive sessions (terminal, ssh) to fish; `NOFISH=1 zsh` to stay in zsh.
+if [[ -o interactive && -z "$ZSH_EXECUTION_STRING" && -z "$NOFISH" && -x /opt/homebrew/bin/fish && "$(ps -o comm= -p $PPID)" != *fish* ]]; then
+  exec /opt/homebrew/bin/fish --login
+fi
+
+export PATH="$HOME/dotfiles/bin:$HOME/.local/bin:/opt/homebrew/bin:$PATH"
+[ -x /opt/homebrew/bin/brew ] && eval "$(/opt/homebrew/bin/brew shellenv)"
+export EDITOR=nvim VISUAL=nvim
+export GOPATH="$HOME/.local/share/go" GOBIN="$HOME/.local/bin"
+
+# History
+HISTFILE=~/.zsh_history HISTSIZE=50000 SAVEHIST=50000
+setopt SHARE_HISTORY HIST_IGNORE_DUPS AUTO_CD
+autoload -Uz compinit && compinit -C
+
+# Aliases
+alias ..='cd ..' ...='cd ../..'
+alias gs='git status' ga='git add' gc='git commit' gp='git push' gl='git log --oneline --graph' gd='git diff' gb='git branch'
+alias dc='docker-compose' dps='docker ps' dimg='docker images' dlog='docker logs'
+alias ls='eza --icons' cat='bat --paging=never' grep='rg' y='yazi'
+alias vi=nvim vim=nvim
+alias tailscale="/Applications/Tailscale.app/Contents/MacOS/Tailscale"
+alias brewup='brew update && brew bundle --file=~/dotfiles/Brewfile && brew upgrade && brew cleanup'
+
+# tmux dev layout: nvim + two side panes
+dev() {
+  tmux new-session -d -s dev -c "$PWD"
+  tmux split-window -h -p 40 -c "$PWD"
+  tmux split-window -v -p 50 -c "$PWD"
+  tmux send-keys -t dev:1.1 nvim Enter
+  tmux select-pane -t dev:1.1
+  tmux attach -t dev
+}
+# One canonical tmux session (survives ssh disconnects)
+t() { tmux attach 2>/dev/null || tmux new -s work; }
+
+# Git worktrees as repo--branch sibling dirs
+gwa() {
+  [ $# -eq 1 ] || { echo "usage: gwa <branch>"; return 1; }
+  local repo dir
+  repo=$(basename "$(git rev-parse --show-toplevel)") || return 1
+  dir="../$repo--$1"
+  git worktree add -b "$1" "$dir" && cd "$dir"
+}
+gwr() {
+  local dir branch base
+  dir=$(basename "$PWD"); branch=${dir#*--}
+  [ "$branch" != "$dir" ] || { echo "gwr: '$dir' is not a repo--branch worktree dir"; return 1; }
+  base=${dir%%--*}
+  gum confirm "Remove worktree $dir and delete branch $branch?" || return 1
+  cd .. && git -C "$base" worktree remove "$dir" --force && git -C "$base" branch -D "$branch"
+}
+
+# Tool integrations
+[[ "$TERM_PROGRAM" != ghostty && "$TERM_PROGRAM" != Apple_Terminal && "$TERM" != xterm-ghostty && "$NERD_FONT" != 1 ]] && export STARSHIP_CONFIG="$HOME/dotfiles/starship-plain.toml"
+command -v starship >/dev/null && eval "$(starship init zsh)"
+command -v fzf      >/dev/null && source <(fzf --zsh)
+command -v zoxide   >/dev/null && eval "$(zoxide init zsh)"
+command -v direnv   >/dev/null && eval "$(direnv hook zsh)"
+command -v atuin    >/dev/null && eval "$(atuin init zsh)"
+command -v wt       >/dev/null && eval "$(wt config shell init zsh 2>/dev/null)"
+
+# Greeting banner (outside tmux only)
+if [[ -o interactive && -z "$TMUX" ]] && command -v figlet >/dev/null; then comcreate-banner; fi

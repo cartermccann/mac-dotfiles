@@ -1,0 +1,89 @@
+# Auseklis prompt — PLAIN variant (no Nerd Font needed). Generated from starship.toml
+# Auseklis prompt — ported from nix-config home/shell.nix (detached rounded pills)
+palette = "auseklis"
+add_newline = true
+command_timeout = 800
+format = "$os$hostname$directory$git_branch$git_status$nix_shell$nodejs$rust$golang$python$cmd_duration$character"
+
+[os]
+disabled = true
+format = "[](fg:accent)[$symbol](bg:accent fg:ground)"
+[os.symbols]
+Macos = " "
+NixOS = " "
+
+# Show host only over SSH so you know you're on the server
+[hostname]
+ssh_only = true
+style = "bg:accent fg:ground bold"
+format = "[ $hostname ]($style)"
+
+[directory]
+style = "bg:accent fg:ground bold"
+format = "[ $path ]($style)[](fg:accent)"
+truncation_length = 3
+truncate_to_repo = true
+truncation_symbol = "…/"
+read_only = " ro"
+
+[git_branch]
+symbol = " "
+style = "bg:raised fg:text"
+format = " [](fg:raised)[$symbol$branch ]($style)"
+
+[git_status]
+style = "bg:raised fg:accent_soft"
+format = "[$all_status$ahead_behind]($style)[](fg:raised)"
+
+[nix_shell]
+symbol = " "
+pure_msg = "pure"
+impure_msg = "shell"
+unknown_msg = "shell"
+style = "bg:surface fg:cyan"
+format = " [](fg:surface)[$symbol$state ]($style)[](fg:surface)"
+
+[nodejs]
+symbol = " "
+style = "bg:surface fg:subtext"
+format = " [](fg:surface)[$symbol$version ]($style)[](fg:surface)"
+
+[rust]
+symbol = " "
+style = "bg:surface fg:subtext"
+format = " [](fg:surface)[$symbol$version ]($style)[](fg:surface)"
+
+[golang]
+symbol = " "
+style = "bg:surface fg:subtext"
+format = " [](fg:surface)[$symbol$version ]($style)[](fg:surface)"
+
+[python]
+symbol = " "
+style = "bg:surface fg:subtext"
+format = " [](fg:surface)[$symbol$version ]($style)[](fg:surface)"
+
+[cmd_duration]
+min_time = 2000
+style = "bg:surface fg:warn"
+format = " [](fg:surface)[ $duration ]($style)[](fg:surface)"
+
+[character]
+success_symbol = "  [❯](bold fg:accent)"
+error_symbol = "  [❯](bold fg:err)"
+vimcmd_symbol = "  [❮](bold fg:cyan)"
+
+[aws]
+disabled = true
+
+[palettes.auseklis]
+accent = "#3b6bff"
+accent_soft = "#6b8fff"
+ground = "#0a0c11"
+surface = "#0f1218"
+raised = "#171b23"
+text = "#e7ebf2"
+subtext = "#8b93a4"
+warn = "#fbbf24"
+cyan = "#22d3ee"
+err = "#f87171"

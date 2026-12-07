@@ -1,0 +1,17 @@
+# Tailnet hosts (MagicDNS names)
+Host perkons
+  User cjm
+Host usins
+  User cjm
+Host mini rukis
+  HostName mini
+  User cjm
+
+Host *
+  IdentityFile ~/.ssh/id_ed25519
+  AddKeysToAgent yes
+  UseKeychain yes
+  ServerAliveInterval 30
+  ControlMaster auto
+  ControlPath ~/.ssh/cm-%r@%h:%p
+  ControlPersist 10m

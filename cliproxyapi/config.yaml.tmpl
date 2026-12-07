@@ -1,0 +1,38 @@
+# Rendered by ~/dotfiles/cliproxyapi/run.sh on every start; edits here are lost.
+# Ported from nix-config home/cliproxyapi.nix.
+config-version: 8
+server:
+  host: "127.0.0.1"
+  port: 8317
+
+oauth:
+  auth-dir: "@HOME@/.cli-proxy-api"
+
+management:
+  allow-remote: false
+  # Empty on purpose: key comes from MANAGEMENT_PASSWORD in the env file.
+  secret-key: ""
+  disable-control-panel: false
+
+access:
+  api-keys:
+    - "@CLIPROXY_API_KEY@"
+
+routing:
+  strategy: "round-robin"
+  session-affinity: true
+  retry:
+    request-retry: 3
+    max-retry-interval: 30
+
+upstream:
+  claude:
+    header-defaults:
+      native-entrypoints: ["t3-code"]
+
+observability:
+  logs:
+    debug: false
+    logging-to-file: false
+  usage:
+    usage-statistics-enabled: true
