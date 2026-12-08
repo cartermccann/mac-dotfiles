@@ -3,3 +3,11 @@ ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKCM/HUY44HAmSX35c7AXzhE/dbIUwz8F7ZeaaNieHY4
 # github.com/cartermccann.keys
 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBiHMWf01jF8oJ8Z+hJ+8uArVIycquJoxwX6F9Jbrv4w github-1
 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDe0mymud6spq85DJ32NZE3ioBrtceFraP+ER0IeWi4W github-2
+# mini / rukis (cjm@)
+ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIE4z57muiB01vr++zD+L41IUYYvNZgt3GlxM5d02X6SR cjm@rukis
+# usins (cjm@, gentoo)
+ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIM16hEC5KZi08vC5xRg4WTb4T31SjAnuU38NTq3dTQWr cjm@usins
+# mini / rukis (cjm@)
+ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIE4z57muiB01vr++zD+L41IUYYvNZgt3GlxM5d02X6SR cjm@rukis
+# usins (cjm@, gentoo)
+ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIM16hEC5KZi08vC5xRg4WTb4T31SjAnuU38NTq3dTQWr cjm@usins
